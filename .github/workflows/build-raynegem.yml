@@ -69,7 +69,7 @@ jobs:
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: "RayneGem ${{ steps.ver.outputs.tag }}"
-          body: "Personal RayneGem build (ARM64 phone + x86_64 emulator APKs) with custom icon and package ID in.rayngem."
+          body: "Personal RayneGem build (ARM64 phone + x86_64 emulator APKs) with custom icon and package ID io.rayngem."
           files: output/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,4 +1,4 @@
-package in.rayngem.app
+package io.rayngem.app
 
 import android.content.BroadcastReceiver
 import android.content.Context

@@ -1,4 +1,4 @@
-package in.rayngem.app
+package io.rayngem.app
 
 import ai.antigem.data.receiver.TermuxOpenActivity as CoreOpenActivity
 
