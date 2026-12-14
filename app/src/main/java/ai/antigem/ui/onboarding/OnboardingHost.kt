@@ -53,9 +53,9 @@ import kotlinx.coroutines.launch
  * The setup's pages in order. [number]: its place in "Step x of 5" (0: not counted). The server / PC page is part of
  * the Linux step (it is the other answer to "where do the agents run").
  */
-enum class SetupStep(val number: Int) { WELCOME(0), PERMISSIONS(1), LINUX(2), SERVER(2), AGENTS(3), LOOK(4), SAFETY(5), DONE(0) }
+enum class SetupStep(val number: Int) { WELCOME(0), PERMISSIONS(1), LINUX(2), SERVER(2), AGENTS(3), LOOK(4), DONE(0) }
 
-private const val TOTAL_STEPS = 5
+private const val TOTAL_STEPS = 4
 
 /**
  * The first-launch setup, one full screen with one page at a time (never dialogs on top of each other):
@@ -117,12 +117,10 @@ fun OnboardingHost(
         SetupStep.SERVER -> SetupStep.LINUX
         SetupStep.AGENTS -> if (linux == FirstSetup.Linux.SERVER || linux == FirstSetup.Linux.PC) SetupStep.SERVER else SetupStep.LINUX
         SetupStep.LOOK -> SetupStep.AGENTS
-        SetupStep.SAFETY -> SetupStep.LOOK
-        SetupStep.DONE -> SetupStep.SAFETY
+        SetupStep.DONE -> SetupStep.LOOK
     }
     // no way back while installing, in the middle of the security quiz, or once the app is opening
-    val canGoBack = previous != null && !installing && !finishing &&
-        !(step == SetupStep.SAFETY && (safety == null || retakeSafety) && !safetyAtIntro)
+    val canGoBack = previous != null && !installing && !finishing
     val back: (() -> Unit)? = if (canGoBack) ({ previous?.let { go(it) } }) else null
     BackHandler(enabled = back != null && !languageOpen) { back?.invoke() }
 
@@ -233,29 +231,8 @@ fun OnboardingHost(
                                     terminalStyle = style
                                     FirstSetup.setTerminalIcon(on, style)
                                 },
-                                onNext = { go(SetupStep.SAFETY) }
+                                onNext = { go(SetupStep.DONE) }
                             )
-
-                            SetupStep.SAFETY -> {
-                                val done = safety
-                                if (done != null && !retakeSafety) {
-                                    SafetyDoneStep(done, onNext = { go(SetupStep.DONE) }, onRetake = { retakeSafety = true; safetyAtIntro = true })
-                                } else {
-                                    SecurityReviewFlow(
-                                        continueLabel = L.common.continueText,
-                                        onComplete = { passed ->
-                                            val result = if (passed) FirstSetup.Safety.PASSED else FirstSetup.Safety.SKIPPED
-                                            safety = result
-                                            FirstSetup.setSafety(result)
-                                            retakeSafety = false
-                                            scope.launch { prefs.setHasCompletedSecurityReview(true) }
-                                            go(SetupStep.DONE)
-                                        },
-                                        onBackFromIntro = { if (retakeSafety) retakeSafety = false else go(SetupStep.LOOK) },
-                                        onIntroShown = { safetyAtIntro = it }
-                                    )
-                                }
-                            }
 
                             SetupStep.DONE -> DoneStep(
                                 linux = linux,
@@ -282,7 +259,6 @@ private fun titleOf(step: SetupStep): String = when (step) {
     SetupStep.SERVER -> L.onboarding.host.titleServer
     SetupStep.AGENTS -> L.onboarding.host.titleAgents
     SetupStep.LOOK -> L.onboarding.steps.lookTitle
-    SetupStep.SAFETY -> L.onboarding.host.titleSafety
     SetupStep.WELCOME -> L.onboarding.steps.welcomeTitle
     SetupStep.DONE -> L.settings.fullScreenLocalToolsInstaller.youreAllSet
 }
@@ -297,7 +273,6 @@ private fun resumeStep(context: android.content.Context): SetupStep {
         saved.ordinal > SetupStep.PERMISSIONS.ordinal && !PermissionUtils.hasNotificationPermission(context) -> SetupStep.PERMISSIONS
         saved.ordinal > SetupStep.SERVER.ordinal && FirstSetup.linux == null -> SetupStep.LINUX
         saved.ordinal > SetupStep.AGENTS.ordinal && FirstSetup.agents.isEmpty() -> SetupStep.AGENTS
-        saved == SetupStep.DONE && FirstSetup.safety == null -> SetupStep.SAFETY
         else -> saved
     }
 }

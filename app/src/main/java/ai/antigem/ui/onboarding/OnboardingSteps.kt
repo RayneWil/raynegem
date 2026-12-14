@@ -169,7 +169,22 @@ internal fun WelcomeStep(updateInfo: AppUpdateInfo?, onOpenUpdate: () -> Unit, o
         ) {
             Spacer(Modifier.height(18.dp))
             WelcomeLogo()
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(14.dp))
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = Color(0xFF152238),
+                border = BorderStroke(1.dp, Color(0xFF58A6FF).copy(alpha = 0.45f)),
+                modifier = Modifier.staggerIn(0)
+            ) {
+                Text(
+                    "PERSONAL EDITION  •  AGY + CLAUDE",
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF58A6FF),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                )
+            }
+            Spacer(Modifier.height(12.dp))
             Text(
                 L.onboarding.steps.welcomeTitle,
                 fontSize = 28.sp,
@@ -255,9 +270,19 @@ private fun WelcomeLogo() {
     val dy by float.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "logoDy")
     val glow by float.animateFloat(0.22f, 0.38f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "logoGlow")
     val shift = with(LocalDensity.current) { 6.dp.toPx() }
-    val primary = MaterialTheme.colorScheme.primary
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(170.dp)) {
-        Box(Modifier.size(170.dp).background(Brush.radialGradient(listOf(primary.copy(alpha = glow), Color.Transparent)), CircleShape))
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(176.dp)) {
+        Box(
+            Modifier.size(176.dp).background(
+                Brush.radialGradient(
+                    listOf(
+                        Color(0xFF58A6FF).copy(alpha = glow),
+                        Color(0xFFD97757).copy(alpha = glow * 0.55f),
+                        Color.Transparent
+                    )
+                ),
+                CircleShape
+            )
+        )
         HeroCircle(tint = Color.Transparent, size = 112) {
             ai.antigem.ui.components.AppIconImage(
                 contentDescription = null,
@@ -713,13 +738,6 @@ internal fun DoneStep(
                     add(Triple(L.common.theme, ThemeManager.current.name, true))
                     add(Triple(L.onboarding.steps.sumGemmy, if (gemmy) L.common.on else L.common.off, true))
                     add(Triple(L.onboarding.steps.sumTerminalIcon, if (terminalIcon) L.common.on else L.common.off, true))
-                    add(
-                        Triple(
-                            L.onboarding.steps.sumSafety,
-                            if (safety == FirstSetup.Safety.PASSED) L.onboarding.steps.passed else L.onboarding.steps.skipped,
-                            safety == FirstSetup.Safety.PASSED
-                        )
-                    )
                 }
                 rows.forEachIndexed { i, (label, value, ok) ->
                     if (i > 0) HorizontalDivider(Modifier.padding(vertical = 2.dp), color = AppColors.border.copy(alpha = 0.4f))

@@ -55,7 +55,7 @@ jobs:
         id: ver
         run: |
           VERSION_NAME=$(python3 scripts/release_version.py name version.json)
-          echo "tag=v${VERSION_NAME}-rayne" >> $GITHUB_OUTPUT
+          echo "tag=v${VERSION_NAME}-rayne.${{ github.run_number }}" >> $GITHUB_OUTPUT
           mv "output/AntiGem-v${VERSION_NAME}.apk" "output/RayneGem-v${VERSION_NAME}-arm64.apk"
           mv "output/AntiGem-v${VERSION_NAME}-x86_64.apk" "output/RayneGem-v${VERSION_NAME}-x86_64.apk"
           ls -lh output/

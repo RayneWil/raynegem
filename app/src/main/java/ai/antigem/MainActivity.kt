@@ -1300,8 +1300,7 @@ class MainActivity : ComponentActivity() {
                                     showBetaOffNotice -> "beta_off"
                                     settingsResetNotice -> "settings_reset"
                                     languageUpdateOffer != null -> "language"
-                                    !securityReviewDone && "security" !in answeredNotices -> "security"
-                                    !launcherQuestionDone && "terminal_icon" !in answeredNotices -> "terminal_icon"
+                                                                        !launcherQuestionDone && "terminal_icon" !in answeredNotices -> "terminal_icon"
                                     else -> null
                                 }
                                 var shownNotice by remember { mutableStateOf<String?>(null) }
