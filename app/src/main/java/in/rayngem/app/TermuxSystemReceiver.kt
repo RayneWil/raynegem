@@ -1,4 +1,4 @@
-package ai.antigem.app
+package in.rayngem.app
 
 import ai.antigem.data.receiver.TermuxSystemReceiver as CoreSystemReceiver
 

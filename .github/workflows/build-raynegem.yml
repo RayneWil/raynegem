@@ -1,0 +1,75 @@
+name: Build RayneGem APKs
+
+on:
+  push:
+    branches:
+      - standalone
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch Termux submodules
+        run: git submodule update --init --depth 1 termux-am termux-terminal-emulator
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'agy_ide_bridge/go.mod'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Publish or pin Netcap engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NETCAP_REPO: ${{ github.repository }}
+        run: bash scripts/netcap_release/netcap_release.sh ci
+
+      - name: Generate Personal Signing Keystore
+        run: |
+          keytool -genkeypair -v -keystore app/release.jks -alias antigem -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=RayneGem, OU=Personal, O=RayneWil, L=IN, S=IN, C=IN"
+
+      - name: Build ARM64 and x86_64 Release APKs
+        run: |
+          chmod +x gradlew scripts/build_all_apks.sh
+          ./scripts/build_all_apks.sh --release
+          ./scripts/build_all_apks.sh --release --x86_64
+
+      - name: Prepare Release Files
+        id: ver
+        run: |
+          VERSION_NAME=$(python3 scripts/release_version.py name version.json)
+          echo "tag=v${VERSION_NAME}-rayne" >> $GITHUB_OUTPUT
+          mv "output/AntiGem-v${VERSION_NAME}.apk" "output/RayneGem-v${VERSION_NAME}-arm64.apk"
+          mv "output/AntiGem-v${VERSION_NAME}-x86_64.apk" "output/RayneGem-v${VERSION_NAME}-x86_64.apk"
+          ls -lh output/
+
+      - name: Remove Keystore
+        if: always()
+        run: rm -f app/release.jks
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "RayneGem ${{ steps.ver.outputs.tag }}"
+          body: "Personal RayneGem build (ARM64 phone + x86_64 emulator APKs) with custom icon and package ID in.rayngem."
+          files: output/*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
